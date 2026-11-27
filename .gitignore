@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment (keep the examples)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+client/dist/
+server/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Archived Python prototype (kept locally, not part of the MERN app)
+archive/
+
+# Vendored OpenCode tooling (cloned locally, not committed)
+.opencode/vendor/
+.opencode/.ponytail-active
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

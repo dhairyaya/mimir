@@ -318,7 +318,7 @@ tokens, and any UI component framework.
 | 3 Use it for real | Partial: manual add/status/delete works; feedback buttons and scheduled poll planned |
 | 4 Fix discovery | Planned: ATS detection helper; HN/company suggestions deferred |
 | 5 Evaluation set | Planned: apply/skip labels + agreement metric |
-| 6 Tracker | **Scaffold:** job records and statuses; application stages, outcomes, follow-up flag, resume link planned |
+| 6 Tracker | **Partial:** job records and statuses, plus optional Phase B metadata (source, company type/size, resume version, referral, posted/applied dates, outcome, period) and computed `hoursSincePosting`; application stages, follow-up flag, resume link planned |
 | 7 Trust checks | Planned: rule-based scam checker + override + tests |
 | 8 Gaps + resume | Planned: evidence, gap types, prep plans, diff, fake-skill validator |
 | 9 Autofill | Deferred by design |

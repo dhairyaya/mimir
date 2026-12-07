@@ -16,6 +16,13 @@ import { api } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { statusMeta } from "../lib/status.js";
+import {
+  COMPANY_TYPES,
+  OUTCOMES,
+  PERIODS,
+  REFERRALS,
+  labelFor,
+} from "../lib/jobMeta.js";
 import { formatDate } from "../lib/format.js";
 import TableSkeleton from "../components/TableSkeleton.jsx";
 import StatusSelect from "../components/StatusSelect.jsx";
@@ -300,56 +307,81 @@ export default function Dashboard() {
                   <th scope="col" className="hidden px-6 py-3 md:table-cell">
                     Added
                   </th>
+                  <th scope="col" className="hidden px-6 py-3 lg:table-cell">
+                    Hours to apply
+                  </th>
                   <th scope="col" className="px-6 py-3">
                     <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {filtered.map((job) => (
-                  <tr key={job._id} className="transition hover:bg-slate-50/70">
-                    <td className="px-6 py-4">
-                      <p className="font-medium text-slate-950">{job.role}</p>
-                      <p className="mt-0.5 text-xs text-slate-500">{job.company}</p>
-                    </td>
-                    <td className="hidden px-6 py-4 text-slate-600 sm:table-cell">
-                      {job.location || "—"}
-                    </td>
-                    <td className="px-6 py-4">
-                      <StatusSelect
-                        job={job}
-                        onChange={changeStatus}
-                        disabled={updatingId === job._id}
-                      />
-                    </td>
-                    <td className="hidden px-6 py-4 text-xs tabular-nums text-slate-500 md:table-cell">
-                      {formatDate(job.createdAt)}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex items-center justify-end gap-1">
-                        {job.url && (
-                          <a
-                            href={job.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
-                            aria-label={`Open ${job.company} posting`}
-                          >
-                            <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                          </a>
+                {filtered.map((job) => {
+                  const meta = [
+                    labelFor(COMPANY_TYPES, job.companyType),
+                    job.companySize,
+                    job.source,
+                    labelFor(REFERRALS, job.referral),
+                    job.resumeVersion ? `Resume ${job.resumeVersion}` : "",
+                    labelFor(PERIODS, job.period),
+                    labelFor(OUTCOMES, job.outcome),
+                  ].filter(Boolean);
+
+                  return (
+                    <tr key={job._id} className="transition hover:bg-slate-50/70">
+                      <td className="px-6 py-4">
+                        <p className="font-medium text-slate-950">{job.role}</p>
+                        <p className="mt-0.5 text-xs text-slate-500">{job.company}</p>
+                        {meta.length > 0 && (
+                          <p className="mt-0.5 text-xs text-slate-400">
+                            {meta.join(" · ")}
+                          </p>
                         )}
-                        <button
-                          type="button"
-                          onClick={() => remove(job)}
-                          className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
-                          aria-label={`Remove ${job.role} at ${job.company}`}
-                        >
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="hidden px-6 py-4 text-slate-600 sm:table-cell">
+                        {job.location || "—"}
+                      </td>
+                      <td className="px-6 py-4">
+                        <StatusSelect
+                          job={job}
+                          onChange={changeStatus}
+                          disabled={updatingId === job._id}
+                        />
+                      </td>
+                      <td className="hidden px-6 py-4 text-xs tabular-nums text-slate-500 md:table-cell">
+                        {formatDate(job.createdAt)}
+                      </td>
+                      <td className="hidden px-6 py-4 text-xs tabular-nums text-slate-500 lg:table-cell">
+                        {job.hoursSincePosting != null
+                          ? `${job.hoursSincePosting} h`
+                          : ""}
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="flex items-center justify-end gap-1">
+                          {job.url && (
+                            <a
+                              href={job.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-indigo-600"
+                              aria-label={`Open ${job.company} posting`}
+                            >
+                              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => remove(job)}
+                            className="rounded-lg p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                            aria-label={`Remove ${job.role} at ${job.company}`}
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

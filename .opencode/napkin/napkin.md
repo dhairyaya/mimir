@@ -68,6 +68,12 @@
    Do instead: keep `helmet()` global and the login/register limiters (10 per 15 minutes,
    5 per hour per IP). Use a shared store before running multiple API instances.
 
+9. **[2026-11-27] Job metadata fields are optional; `hoursSincePosting` is computed**
+   Do instead: keep `source`, `companyType`, `companySize`, `resumeVersion`, `referral`,
+   `postedAt`, `appliedAt`, `outcome`, `period` optional so older jobs still load, reuse
+   the enum arrays exported from `server/src/models/Job.js`, and never store
+   `hoursSincePosting`; it is a virtual that is null unless both dates exist.
+
 ## Design Tokens
 1. **[2026-11-27] Light SaaS palette with one accent**
    Do instead: use `slate-50` pages, white surfaces, `slate-950` text, `slate-500` muted

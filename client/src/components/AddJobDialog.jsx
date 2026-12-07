@@ -4,9 +4,52 @@ import { api } from "../lib/api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useToast } from "../context/ToastContext.jsx";
 import { STATUSES } from "../lib/status.js";
+import {
+  COMPANY_TYPES,
+  OUTCOMES,
+  PERIODS,
+  REFERRALS,
+  RESUME_VERSIONS,
+} from "../lib/jobMeta.js";
 import TextField from "./TextField.jsx";
 
-const EMPTY = { company: "", role: "", location: "", url: "", status: "new" };
+const EMPTY = {
+  company: "",
+  role: "",
+  location: "",
+  url: "",
+  status: "new",
+  source: "",
+  companyType: "",
+  companySize: "",
+  resumeVersion: "",
+  referral: "",
+  postedAt: "",
+  appliedAt: "",
+  outcome: "",
+  period: "",
+};
+
+const SELECT_CLASS =
+  "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20";
+
+function SelectField({ id, label, value, onChange, options }) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+      <select id={id} value={value} onChange={onChange} className={SELECT_CLASS}>
+        <option value="">Not set</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
 
 function validate(form) {
   const errors = {};
@@ -77,6 +120,8 @@ export default function AddJobDialog({ open, onClose, onCreated }) {
         role: form.role.trim(),
         location: form.location.trim(),
         url: form.url.trim(),
+        source: form.source.trim(),
+        companySize: form.companySize.trim(),
       });
       onCreated(job);
       toast.success("Role added to your pipeline.");
@@ -101,7 +146,7 @@ export default function AddJobDialog({ open, onClose, onCreated }) {
       }}
       className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-slate-200 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/50"
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate className="max-h-[85vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
           <div>
             <h2 className="text-lg font-semibold tracking-tight">Add a role</h2>
@@ -170,7 +215,7 @@ export default function AddJobDialog({ open, onClose, onCreated }) {
                 id="status"
                 value={form.status}
                 onChange={(event) => update("status", event.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-950 transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className={SELECT_CLASS}
               >
                 {STATUSES.map((item) => (
                   <option key={item.value} value={item.value}>
@@ -192,6 +237,92 @@ export default function AddJobDialog({ open, onClose, onCreated }) {
             placeholder="https://company.com/careers/role"
             maxLength={2048}
           />
+
+          <details className="rounded-lg border border-slate-200 bg-slate-50/60 px-4 py-3">
+            <summary className="cursor-pointer text-sm font-medium text-slate-700">
+              More details (optional)
+            </summary>
+
+            <div className="mt-4 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField
+                  id="source"
+                  label="Source"
+                  value={form.source}
+                  onChange={(event) => update("source", event.target.value)}
+                  placeholder="Greenhouse, alert, referral"
+                  maxLength={120}
+                />
+                <TextField
+                  id="companySize"
+                  label="Company size"
+                  value={form.companySize}
+                  onChange={(event) => update("companySize", event.target.value)}
+                  placeholder="11-50"
+                  maxLength={40}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectField
+                  id="companyType"
+                  label="Company type"
+                  value={form.companyType}
+                  onChange={(event) => update("companyType", event.target.value)}
+                  options={COMPANY_TYPES}
+                />
+                <SelectField
+                  id="referral"
+                  label="How you reached them"
+                  value={form.referral}
+                  onChange={(event) => update("referral", event.target.value)}
+                  options={REFERRALS}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <SelectField
+                  id="resumeVersion"
+                  label="Resume version"
+                  value={form.resumeVersion}
+                  onChange={(event) => update("resumeVersion", event.target.value)}
+                  options={RESUME_VERSIONS}
+                />
+                <SelectField
+                  id="period"
+                  label="Period"
+                  value={form.period}
+                  onChange={(event) => update("period", event.target.value)}
+                  options={PERIODS}
+                />
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <TextField
+                  id="postedAt"
+                  label="Posted on"
+                  type="date"
+                  value={form.postedAt}
+                  onChange={(event) => update("postedAt", event.target.value)}
+                />
+                <TextField
+                  id="appliedAt"
+                  label="Applied on"
+                  type="date"
+                  value={form.appliedAt}
+                  onChange={(event) => update("appliedAt", event.target.value)}
+                />
+              </div>
+
+              <SelectField
+                id="outcome"
+                label="Outcome"
+                value={form.outcome}
+                onChange={(event) => update("outcome", event.target.value)}
+                options={OUTCOMES}
+              />
+            </div>
+          </details>
         </div>
 
         <div className="flex justify-end gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">

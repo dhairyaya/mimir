@@ -129,15 +129,26 @@ client/
     pages/           Login, Register, Dashboard
 server/
   .env.example       PORT, MONGO_URI, JWT_SECRET, CLIENT_ORIGIN
+  config/            profile.example.json, watchlist.example.json (radar)
   src/
     server.js        env check + listen
     app.js           Express app, helmet, CORS, JSON, health, error handler
     config/          env loading, Mongo connection
-    models/          User, Job
+    models/          User, Job, Posting, RadarRun
     middleware/      requireAuth, rateLimit
-    routes/          auth, jobs
-  tests/             auth, rate-limit, validation tests
-    fixtures/        saved public ATS payloads (Step 1)
+    routes/          auth, jobs, radar
+    radar/
+      adapters/      greenhouse.js, lever.js, ashby.js behind one interface
+      normalise.js   canonical posting shape, HTML stripping
+      dedupe.js      source+externalId, then company+title+location
+      filters.js     hard filters from profile.json, with reasons
+      matching.js    deterministic score + breakdown
+      config.js      profile/watchlist loading and validation
+      health.js      per-board report + totals
+      runner.js      fetch, filter, dedupe, score one pass
+      notify/        console alert summary (no email)
+  tests/             auth, validation, radar parser/filter/score tests
+    fixtures/        real saved public ATS payloads
 docs/decisions/      founder-skill decision notes
 docs/decision-log.md running decision log
 archive/             Python/FastAPI prototype (gitignored, not runtime)
@@ -189,12 +200,22 @@ archive/             Python/FastAPI prototype (gitignored, not runtime)
 | `POST` | `/api/jobs` | Bearer | Create a job |
 | `PATCH` | `/api/jobs/:id` | Bearer | Update owned job fields/status |
 | `DELETE` | `/api/jobs/:id` | Bearer | Delete owned job |
+| `GET` | `/api/radar/postings` | Bearer | Radar postings, optional `status`/`feedback` filter |
+| `PATCH` | `/api/radar/postings/:id` | Bearer | Set posting `status` / `userFeedback` |
+| `POST` | `/api/radar/postings/:id/save` | Bearer | Copy a posting into the Job tracker |
+| `POST` | `/api/radar/run` | Bearer | Run one radar pass now |
+| `GET` | `/api/radar/health` | Bearer | Latest run report per board |
 
 `GET /api/jobs` returns `{jobs: [...]}`. Create/update return `{job}`. Delete returns
 `204`. Invalid ids return `404`; invalid input returns `400`; a missing database returns
 `503`.
 
-### Server layout for the radar (Step 1, planned)
+Radar routes return `{postings: [...]}` (sorted by score), `{posting}`, `{job, posting}`,
+or `{run, inserted, alerts}`. Unknown enum values return `400`; a missing posting returns
+`404`; saving the same posting twice returns `409`; invalid config returns `500` with the
+config error message. See `docs/radar-config.md`.
+
+### Server layout for the radar (Step 1, implemented)
 
 The radar is a server-side pipeline. Keep each stage in its own small module; no SQL and
 no Python.
@@ -307,13 +328,13 @@ tokens, and any UI component framework.
 > Status is updated only when the code and its tests exist. Until then a step is
 > **Planned**. Do not mark a step Done from a scaffold.
 
-**Current step:** Step 1 — Core radar.
+**Current step:** Step 2 — Reliability (Step 1 complete, pending review).
 
 | Guide step | Status in this repo |
 |---|---|
 | MERN foundation | **Done (scaffold):** workspaces, Express API, Mongo models, JWT/bcrypt auth routes, dashboard shell, job tracker, health endpoint. Build + health + dev server verified; end-to-end auth needs a running MongoDB. |
 | 0 Baseline | Planned: spreadsheet template + metrics definitions |
-| 1 Core radar | **In progress (Step 1):** Posting model, Greenhouse/Lever/Ashby adapters, normalise, dedupe, hard filters, deterministic scoring, runner health, alerts, authenticated radar routes. |
+| 1 Core radar | **Done (Step 1):** Posting model, Greenhouse/Lever/Ashby adapters on real saved fixtures, normalise, two dedupe passes, hard filters, deterministic score + breakdown, runner health, console alerts, authenticated radar routes. Runs on demand; scheduling is planned. |
 | 2 Reliability | Planned: fixtures, source health, daily message, zero-result warning |
 | 3 Use it for real | Partial: manual add/status/delete works; feedback buttons and scheduled poll planned |
 | 4 Fix discovery | Planned: ATS detection helper; HN/company suggestions deferred |

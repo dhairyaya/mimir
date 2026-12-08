@@ -18,6 +18,10 @@ npm-debug.log*
 # Archived Python prototype (kept locally, not part of the MERN app)
 archive/
 
+# Local radar config (examples are committed)
+server/config/profile.json
+server/config/watchlist.json
+
 # Vendored OpenCode tooling (cloned locally, not committed)
 .opencode/vendor/
 .opencode/.ponytail-active

@@ -1,0 +1,18 @@
+{
+  "companies": [
+    {
+      "name": "Figma",
+      "ats": "greenhouse",
+      "boardToken": "figma",
+      "companyType": "mid-size",
+      "companySize": "1001-5000"
+    },
+    {
+      "name": "Linear",
+      "ats": "ashby",
+      "boardToken": "linear",
+      "companyType": "startup",
+      "companySize": "11-50"
+    }
+  ]
+}

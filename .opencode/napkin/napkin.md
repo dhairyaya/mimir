@@ -74,6 +74,12 @@
    the enum arrays exported from `server/src/models/Job.js`, and never store
    `hoursSincePosting`; it is a virtual that is null unless both dates exist.
 
+10. **[2026-12-08] Radar runs on demand from public ATS JSON only**
+    Do instead: keep `server/config/profile.json` and `watchlist.json` local (gitignored,
+    examples committed), poll only Greenhouse/Lever/Ashby public endpoints, run the
+    pipeline in `server/src/radar/` via `POST /api/radar/run`, and never scrape
+    LinkedIn/Naukri/Indeed/Glassdoor. Scores and alerts are deterministic.
+
 ## Design Tokens
 1. **[2026-11-27] Light SaaS palette with one accent**
    Do instead: use `slate-50` pages, white surfaces, `slate-950` text, `slate-500` muted
@@ -114,6 +120,11 @@
    | POST | `/api/jobs` | Bearer |
    | PATCH | `/api/jobs/:id` | Bearer |
    | DELETE | `/api/jobs/:id` | Bearer |
+   | GET | `/api/radar/postings` | Bearer |
+   | PATCH | `/api/radar/postings/:id` | Bearer |
+   | POST | `/api/radar/postings/:id/save` | Bearer |
+   | POST | `/api/radar/run` | Bearer |
+   | GET | `/api/radar/health` | Bearer |
 
 ## UI/UX Patterns
 1. **[2026-11-27] App shell**
@@ -149,3 +160,7 @@
 1. **[2026-11-27] A down MongoDB can hang requests through Mongoose buffering**
    Do instead: keep `bufferCommands` false and map Mongo/Mongoose errors to `503` in the
    Express error handler.
+
+2. **[2026-12-08] `node --watch` restarts the API when Vite writes to `node_modules`**
+   Do instead: run the server as `node --watch-path=src src/server.js` so only `server/src`
+   changes restart it; a repo-wide watch drops in-flight requests.

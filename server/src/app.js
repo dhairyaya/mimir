@@ -5,6 +5,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import authRoutes from "./routes/auth.js";
 import jobRoutes from "./routes/jobs.js";
+import radarRoutes from "./routes/radar.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -30,6 +31,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/jobs", jobRoutes);
+app.use("/api/radar", radarRoutes);
 
 app.use((req, res) => res.status(404).json({ message: "Not found." }));
 

@@ -1,0 +1,7 @@
+{
+  "roles": ["software engineering intern", "swe intern", "backend intern"],
+  "graduationYear": 2027,
+  "locations": ["bengaluru", "remote", "india"],
+  "minStipendPerMonth": 20000,
+  "skills": ["javascript", "react", "node.js", "mongodb", "express"]
+}
